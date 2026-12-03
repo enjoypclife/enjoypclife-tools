@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アイキャッチメーカー（enjoypclife.net）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f5f7;--panel:#fff;--ink:#1f2328;--sub:#646b75;--line:#dde1e6;--accent:#0058ec}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-size:14px}
+  header{padding:16px 24px;font-weight:700;font-size:17px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header span{font-weight:500;color:var(--sub);font-size:13px;margin-left:8px}
+  .wrap{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  label small{font-weight:500;color:var(--sub)}
+  input[type=text],textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  textarea{resize:vertical;min-height:58px}
+  .genres{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .genres button,.icons button{padding:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .genres button.on,.icons button.on{border-color:var(--accent);background:#e8f0fe;color:var(--accent)}
+  .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row input[type=range]{flex:1}
+  .chk{display:flex;gap:6px;align-items:center;font-weight:500;margin-top:10px}
+  .preview canvas{width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+  .btn{padding:11px 22px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .info{color:var(--sub);font-size:13px}
+  .note{color:var(--sub);font-size:12px;line-height:1.7;margin-top:10px}
+  #fallback{margin-top:14px;display:none}
+  .warn{color:#b42318;font-weight:700}
+  .warn:empty{display:none}
+  #fallback img{width:100%;border-radius:8px;border:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<header>アイキャッチメーカー<span>1200×630 / PNG・JPG書き出し</span></header>
+<div class="wrap">
+  <div class="panel">
+    <label>ジャンル</label>
+    <div class="genres" id="genres">
+      <button data-g="windows">Windows</button>
+      <button data-g="amazon">Amazon</button>
+      <button data-g="apple">Apple</button>
+      <button data-g="google">Google</button>
+      <button data-g="other">その他</button>
+    </div>
+
+    <label for="pal">色 <small>（自動＝タイトルの内容から選ぶ。Amazonはオレンジ）</small></label>
+    <select id="pal">
+      <option value="auto" selected>自動</option>
+      <option value="blue">青</option><option value="navy">紺（セキュリティ）</option><option value="red">赤（障害・注意）</option>
+      <option value="green">緑（復旧・解決）</option><option value="purple">紫（AI）</option><option value="teal">水色（通信）</option>
+      <option value="pink">ピンク（ゲーム）</option><option value="orange">オレンジ</option>
+    </select>
+
+    <label for="label">ラベル <small>（左上の札。日付など）</small></label>
+    <input type="text" id="label" value="11/23">
+
+    <label for="head">大見出し <small>（{ }で囲むと色付き・改行可）</small></label>
+    <textarea id="head">Amazon
+{セール情報}まとめ</textarea>
+
+    <label for="rows">割引・項目の行 <small>（1行に「札｜内容」・最大3行（Amazonは2行）・空欄可）</small></label>
+    <textarea id="rows" style="min-height:70px">43%OFF｜UGREEN USB-Cケーブル
+40%OFF｜Anker MagGo 3-in-1</textarea>
+
+    <div id="badgeBox">
+    <label for="badge">割引バッジ <small>（Amazonのみ・例：最大43%OFF／空欄でバッジなし）</small></label>
+    <input type="text" id="badge" value="最大43%OFF" placeholder="例：最大43%OFF／50%OFF">
+    <label class="chk"><input type="checkbox" id="ribbonOn"> バッジの下に1品目の商品名リボンを付ける</label>
+    <p class="note" style="margin-top:6px">・数字の前（「最大」など）は小さく、数字は特大、後ろ（「%OFF」など）は中くらいで表示します。「最大｜43｜%OFF」と区切っても同じです。<br>・Amazonでは、割引・項目の行の札（〇%OFF）は表示せず、内容（製品名）を最大3品、左下の帯に「・」でつないで並べます。小見出しに「など10品」と書くと、製品名の後ろに続けます。<br>・帯は1行に収めます。入りきらないときは文字を縮め、それでも長ければ3品目から省きます（「など」の途中で切れません）。<br>・リボンを付けると、1品目はリボンに回り、帯には2品目以降を並べます（重複させません）。</p>
+    </div>
+
+    <label for="num">強調する数字 <small>（例：63件の脆弱性・空欄可）</small></label>
+    <input type="text" id="num" value="">
+
+    <label for="sub">小見出し <small>（空欄可）</small></label>
+    <input type="text" id="sub" value="">
+
+    <label>イラスト <small id="iconHint">（最大3つ）</small></label>
+    <div class="icons" id="icons"></div>
+    <label class="chk"><input type="checkbox" id="autoIcon" checked> 文言から自動で選ぶ（背景画像があるときは選ばない）</label>
+
+    <label for="bgfile">背景画像 <small>（任意・文字なしの画像を推奨）</small></label>
+    <input type="file" id="bgfile" accept="image/*">
+    <div class="row" style="margin-top:8px">
+      <span class="info">文字側の暗さ</span>
+      <input type="range" id="ov" min="0" max="100" value="72">
+      <button class="btn ghost" id="bgclear" style="padding:6px 10px">画像を外す</button>
+    </div>
+
+    <label for="logofile">ロゴ画像 <small>（任意・各社のロゴ利用ルールに従って使う）</small></label>
+    <input type="file" id="logofile" accept="image/*">
+    <div class="row" style="margin-top:8px"><span class="info">右側の白いタイルに入れます</span><button class="btn ghost" id="logoclear" style="padding:6px 10px">ロゴを外す</button></div>
+
+    <label class="chk"><input type="checkbox" id="site" checked> サイト名（enjoypclife.net）を入れる</label>
+
+    <label for="target">保存形式</label>
+    <select id="target">
+      <option value="auto" selected>自動（200KB以内で最高画質・おすすめ）</option>
+      <option value="jpg">JPG（200KB以内で最高画質）</option>
+      <option value="png">PNG（無劣化・サイズ制限なし）</option>
+    </select>
+
+    <label for="fname">ファイル名</label>
+    <input type="text" id="fname" placeholder="例：amazon-sale-1116">
+  </div>
+
+  <div class="panel preview">
+    <canvas id="cv" width="1200" height="630"></canvas>
+    <div class="bar">
+      <button class="btn" id="dl">保存</button>
+      <span class="info" id="size">計算中…</span>
+    </div>
+    <p class="note warn" id="thumbWarn" role="status"></p>
+    <div id="fallback">
+      <p class="note">この画面では保存ボタンが使えない場合があります。下の画像を右クリック（スマホは長押し）して「名前を付けて画像を保存」してください。</p>
+      <img id="outimg" alt="書き出したJPG">
+    </div>
+    <p class="note">・背景は話題の色の濃い地に光を入れたデザインです。色は「自動」なら大見出しの言葉から選びます（Amazonは常にオレンジ）。<br>・背景画像を読み込むと、文字側を話題の色で暗くして重ねます。<br>・ロゴ画像は右側の白いタイルに入ります。各社のロゴは、それぞれの利用ルールに従って使ってください。</p>
+  </div>
+</div>
+
+<script>
+const W=1200,H=630,PAD=72;
+const LABEL_SIZE=48;
+const FONT='"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,Meiryo,sans-serif';
+const HFONT='"M PLUS 1",'+FONT,hfont=s=>`900 ${s}px ${HFONT}`;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let genre='amazon',bgImg=null,logoImg=null,lastBlob=null,dl=null,manualIcons=[];
+
+/* ---------- テーマ（ジャンル） ---------- */
+const THEMES={
+  windows:{},
+  amazon:{forcePal:'orange',custom:'amazon',noAutoIcon:true},
+  apple:{},
+  google:{gbar:true},
+  other:{}
+};
+/* ---------- 色（タイトルに合わせて自動、または手動） ---------- */
+const PALS={
+  blue:  {name:'青',deep:'#0a2a8c',main:'#1d55e8',bright:'#5cc8ff',tint:'#e3eeff',ink:'#0b1a3d'},
+  navy:  {name:'紺（セキュリティ）',deep:'#0d1850',main:'#2b45c9',bright:'#4fe0b5',tint:'#e4e8fb',ink:'#0b1640'},
+  red:   {name:'赤（障害・注意）',deep:'#6e0d10',main:'#d1241b',bright:'#ffb020',tint:'#ffe6e0',ink:'#2a0d0a'},
+  green: {name:'緑（復旧・解決）',deep:'#05442d',main:'#0a7d4f',bright:'#b8f04a',tint:'#ddf6e9',ink:'#0b2a1c'},
+  purple:{name:'紫（AI）',deep:'#26126b',main:'#6236e8',bright:'#ff7ad9',tint:'#eee6ff',ink:'#1d1240'},
+  teal:  {name:'水色（通信）',deep:'#033a52',main:'#08739a',bright:'#3de0e0',tint:'#dcf4f7',ink:'#06283a'},
+  pink:  {name:'ピンク（ゲーム）',deep:'#540939',main:'#c8177a',bright:'#ffd23f',tint:'#ffe3f0',ink:'#2a0a1e'},
+  orange:{name:'オレンジ（Amazon）',deep:'#5e2200',main:'#c94a00',bright:'#ffc23d',tint:'#ffe7cf',ink:'#2a1400'}
+};
+const PAL_RULES=[['green',/復旧|解決|改善|修正済|対処法|無料|節約|高速化/],['red',/障害|不具合|注意(?!点)|警告|エラー|詐欺|流出|被害|起動しない|できない/],
+  ['purple',/AI|Gemini|Copilot|ChatGPT|Claude|Siri|生成/i],['pink',/ゲーム|GTA|PS5|Switch|NIKKE|Steam/i],
+  ['navy',/脆弱性|セキュリティ|パッチ|ウイルス|マルウェア|CVE|乗っ取り|不正/i],['teal',/5G|4G|通信|Wi-?Fi|ネット|回線|クラウド/i]];
+function currentPal(){const T=THEMES[genre],v=$('pal').value;
+  if(v!=='auto')return PALS[v];if(T.forcePal)return PALS[T.forcePal];
+  const t=[$('head').value,$('num').value,$('sub').value,$('label').value].join(' ');
+  const hit=PAL_RULES.find(([,re])=>re.test(t));return PALS[hit?hit[0]:'blue'];}
+
+
+/* ---------- イラスト（汎用の図柄） ---------- */
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function poly(c,pts){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
+const BLUE='#3d8bff',BLUE2='#2a63c8',LIGHT='#7cc8ff',WHITE='#ffffff',GREY='#3a3a3a';
+/* 立体感のある図柄用の小道具 */
+function lg(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,col])=>g.addColorStop(o,col));return g;}
+function rg(c,x,y,r0,r,st){const g=c.createRadialGradient(x,y,r0,x,y,r);st.forEach(([o,col])=>g.addColorStop(o,col));return g;}
+const METAL=[[0,'#f4f6f9'],[.5,'#c9ced6'],[1,'#8d95a1']],DARKM=[[0,'#4a505a'],[1,'#121418']];
+function screenArt(c,x,y,w,h,r){c.save();rr(c,x,y,w,h,r);c.clip();
+  c.fillStyle=lg(c,x,y,x+w,y+h,[[0,'#0b2a7a'],[.55,'#1e6cff'],[1,'#3fd0ff']]);c.fillRect(x,y,w,h);
+  c.globalAlpha=.55;c.fillStyle=lg(c,x,y+h*.4,x+w,y+h,[[0,'#7b5cff'],[1,'#00e0ff']]);
+  c.beginPath();c.moveTo(x,y+h*.72);c.bezierCurveTo(x+w*.3,y+h*.45,x+w*.6,y+h*.95,x+w,y+h*.55);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();
+  c.globalAlpha=.35;c.fillStyle='#ffffff';c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.55,y);c.lineTo(x+w*.25,y+h);c.lineTo(x,y+h);c.closePath();c.fill();
+  c.restore();}
+function gloss(c,x,y,w,h){c.save();c.globalAlpha=.28;c.fillStyle=lg(c,x,y,x,y+h*.5,[[0,'#ffffff'],[1,'rgba(255,255,255,0)']]);rr(c,x+w*.06,y+h*.04,w*.88,h*.4,Math.min(w,h)*.2);c.fill();c.restore();}
+const ICONS={
+  monitor:{name:'モニター',o:'M12 14 H88 Q92 14 92 18 V66 Q92 70 88 70 H12 Q8 70 8 66 V18 Q8 14 12 14 Z',d:['M50 70 V84','M34 86 H66']},
+  speaker:{name:'スピーカー',o:'M30 8 H70 Q78 8 78 16 V84 Q78 92 70 92 H30 Q22 92 22 84 V16 Q22 8 30 8 Z',d:['M34 60 A16 16 0 1 0 66 60 A16 16 0 1 0 34 60','M50 26 V27']},
+  charger:{name:'充電器',o:'M28 30 H72 V50 Q72 70 50 72 Q28 70 28 50 Z',d:['M40 10 V30','M60 10 V30','M50 72 V92','M46 42 L42 54 H56 L52 64']},
+  phone:{name:'スマホ',o:'M34 5 H66 Q74 5 74 13 V87 Q74 95 66 95 H34 Q26 95 26 87 V13 Q26 5 34 5 Z',d:['M44 83 H56','M36 22 H64']},
+  laptop:{name:'ノートPC',o:'M18 16 H82 Q86 16 86 20 V62 H14 V20 Q14 16 18 16 Z',d:['M4 76 H96','M14 62 L6 76','M86 62 L94 76']},
+  tablet:{name:'タブレット',o:'M24 6 H76 Q84 6 84 14 V86 Q84 94 76 94 H24 Q16 94 16 86 V14 Q16 6 24 6 Z',d:['M44 84 H56']},
+  headphones:{name:'イヤホン',o:'M14 64 V52 A36 36 0 0 1 86 52 V64',d:['M14 60 H28 V88 H20 Q14 88 14 82 Z','M86 60 H72 V88 H80 Q86 88 86 82 Z']},
+  shield:{name:'セキュリティ',o:'M50 6 L86 18 V46 C86 70 70 86 50 95 C30 86 14 70 14 46 V18 Z',d:['M33 50 L45 62 L68 37']},
+  warning:{name:'注意',o:'M50 9 Q53 9 55 13 L92 80 Q94 86 88 87 H12 Q6 86 8 80 L45 13 Q47 9 50 9 Z',d:['M50 36 V58','M50 71 V72']},
+  update:{name:'更新',o:'',d:['M78 40 A32 32 0 1 0 82 60','M80 18 V40 H58']},
+  game:{name:'ゲーム',o:'M28 30 H72 Q90 30 94 54 Q97 78 84 79 Q76 79 70 66 H30 Q24 79 16 79 Q3 78 6 54 Q10 30 28 30 Z',d:['M22 50 H40','M31 41 V59','M66 46 V47','M76 56 V57']},
+  cart:{name:'買い物',o:'M6 14 H20 L30 62 H80 L90 28 H24',d:['M28 82 A6 6 0 1 0 40 82 A6 6 0 1 0 28 82','M68 82 A6 6 0 1 0 80 82 A6 6 0 1 0 68 82']},
+  ai:{name:'AI',o:'M44 12 C47 35 57 45 80 48 C57 51 47 61 44 84 C41 61 31 51 8 48 C31 45 41 35 44 12 Z',d:[],x:'M80 8 C81 15 85 19 92 20 C85 21 81 25 80 32 C79 25 75 21 68 20 C75 19 79 15 80 8 Z'}
+};
+const ICON_RULES=[['monitor',/モニター|ディスプレイ|テレビ|TV/i],['speaker',/スピーカー|サウンドバー/i],['charger',/充電|バッテリー|電源|USB/i],
+  ['phone',/スマホ|iPhone|Pixel|Android|Galaxy|携帯/i],['tablet',/タブレット|iPad|Fire/i],['laptop',/ノートPC|パソコン|Mac|ノート|PC/i],
+  ['headphones',/イヤホン|ヘッドホン|ヘッドフォン|AirPods/i],['shield',/脆弱性|セキュリティ|ウイルス|マルウェア|詐欺|乗っ取り|不正|ランサム/],
+  ['warning',/不具合|障害|注意(?!点)|警告|エラー/],['update',/アップデート|更新|パッチ|配信開始/],['ai',/AI|Gemini|Copilot|ChatGPT|Claude|Siri|生成/i],['game',/ゲーム|Switch|PS5|GTA|NIKKE/i],['cart',/セール|割引|OFF|オフ|値下げ/i]];
+function autoIcons(){const T=THEMES[genre];if(T.custom)return[];if(bgImg)return[]; // 背景画像のときは主役と重ならないよう自動イラストを止める
+  
+  const t=[$('head').value,$('rows').value,$('num').value,$('sub').value,$('label').value].join(' ');
+  const out=ICON_RULES.filter(([,re])=>re.test(t)).map(([k])=>k);
+  // 買い物袋は他に無いときだけ
+  const main=out.filter(k=>k!=='cart');let res=main.length?main:out;
+  if(!res.length&&T.defIcons)res=T.defIcons;return res.slice(0,3);}
+function currentIcons(){if(THEMES[genre].custom)return[];return $('autoIcon').checked?autoIcons():manualIcons.slice(0,3);}
+/* アイコン：アプリ風タイル（半透明の角丸＋白い線のアイコン） */
+function iconTile(c,k,cx,cy,t,P){const m=ICONS[k];c.save();const x0=cx-t/2,y0=cy-t/2;
+  const g=c.createLinearGradient(x0,y0,x0+t,y0+t);g.addColorStop(0,'rgba(255,255,255,.24)');g.addColorStop(1,'rgba(255,255,255,.07)');
+  c.fillStyle=g;rr(c,x0,y0,t,t,t*.24);c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(3,t*.022);rr(c,x0,y0,t,t,t*.24);c.stroke();
+  const s=t*.56/100;c.translate(cx-t*.28,cy-t*.28);c.scale(s,s);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#ffffff';c.lineWidth=8;
+  if(m.o)c.stroke(new Path2D(m.o));m.d.forEach(d=>c.stroke(new Path2D(d)));if(m.x){c.fillStyle=P.bright;c.fill(new Path2D(m.x));}
+  c.restore();}
+function logoTile(c,img,cx,cy,t){const x0=cx-t/2,y0=cy-t/2;c.save();c.fillStyle='#ffffff';rr(c,x0,y0,t,t,t*.24);c.fill();
+  const p=t*.14,r=Math.min((t-p*2)/img.width,(t-p*2)/img.height),w=img.width*r,h=img.height*r;c.drawImage(img,cx-w/2,cy-h/2,w,h);c.restore();}
+const SLOTS={1:[[950,315,270]],2:[[945,255,250],[1085,470,170]],3:[[930,235,230],[1080,415,170],[890,500,130]]};
+function drawIcons(c,list,P){const items=(logoImg?['@logo']:[]).concat(list).slice(0,3),s=SLOTS[items.length]||[];
+  items.forEach((k,i)=>{const [cx,cy,t]=s[i];if(k==='@logo')logoTile(c,logoImg,cx,cy,t);else iconTile(c,k,cx,cy,t,P);});}
+
+/* ---------- 文字まわり ---------- */
+const NO_START='、。，．・：；？！ー）」』】〕〉》％!?)]}…ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ';
+const font=(w,s)=>`${w} ${s}px ${FONT}`;
+function tokens(t){return t.match(/[A-Za-z0-9%＆&.,+\-]+|\s+|./gu)||[];}
+function wrap(c,text,maxW){const out=[];
+  for(const para of text.split('\n')){let line='';
+    for(const tk of tokens(para)){const test=line+tk;
+      if(c.measureText(test).width>maxW&&line.trim()){
+        if(NO_START.includes(tk[0])&&tk.length===1){line=test;continue;}
+        let cut=-1;for(let i=line.length-1;i>=line.length*0.5;i--){if('！？、。」』）!? '.includes(line[i])){cut=i+1;break;}}
+        if(cut>0&&cut<line.length){out.push(line.slice(0,cut).trimEnd());line=(line.slice(cut)+tk).trimStart();}
+        else{out.push(line.trimEnd());line=tk.trimStart();}
+      }else line=test;}
+    out.push(line.trimEnd());}
+  return out.filter((l,i,a)=>l!==''||a.length===1);}
+function fit(c,text,maxW,maxLines,big,small,weight){
+  for(let s=big;s>=small;s-=2){c.font=font(weight,s);const ls=wrap(c,text,maxW);
+    if(ls.length<=maxLines&&ls.every(l=>c.measureText(l).width<=maxW)&&!(ls.length>1&&Array.from(ls[ls.length-1]).length<=2&&s>small))return{size:s,lines:ls};}
+  c.font=font(weight,small);return{size:small,lines:wrap(c,text,maxW).slice(0,maxLines)};}
+function parseAcc(s){const chars=[];let acc=false;for(const ch of s){if(ch==='{'){acc=true;continue;}if(ch==='}'){acc=false;continue;}chars.push({ch,acc});}
+  return{plain:chars.map(x=>x.ch).join(''),chars};}
+function drawRich(c,rich,lines,X,y0,lh,align,col,acc){let ptr=0;c.textAlign='left';
+  lines.forEach((line,li)=>{let idx=rich.plain.indexOf(line,ptr);if(idx<0)idx=ptr;
+    const start=Array.from(rich.plain.slice(0,idx)).length,arr=Array.from(line);
+    const w=c.measureText(line).width;let x=align==='center'?X-w/2:X;
+    let run='',ra=null;const flush=()=>{if(!run)return;c.fillStyle=ra?acc:col;c.fillText(run,x,y0+li*lh);x+=c.measureText(run).width;run='';};
+    arr.forEach((ch,i)=>{const a=!!(rich.chars[start+i]&&rich.chars[start+i].acc);if(a!==ra){flush();ra=a;}run+=ch;});flush();
+    ptr=idx+line.length;});}
+function parseRows(){return $('rows').value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,3)
+  .map(l=>{const m=l.split(/[｜|]/);return m.length>1?{b:m[0].trim(),t:m.slice(1).join('｜').trim()}:{b:'',t:l};});}
+
+/* ---------- 描画 ---------- */
+function drawCover(img){const r=Math.max(W/img.width,H/img.height),iw=img.width*r,ih=img.height*r;ctx.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);}
+/* ---------- 大見出し（サイズの段階・縁取り） ---------- */
+let ACC_SCALE=1.14;const LEAD_SCALE=0.7;
+/* デザインの決まった値（デザインルール集と同じ） */
+let AMZ=false;
+const DS={A:{r:12,rCard:16,line:4,bandX:0.14}};
+const HEAD_MIN=80;
+function htoks(chars){const out=[];let cur=null;const isW=ch=>/[A-Za-z0-9%＆&.,+\-]/.test(ch);
+  chars.forEach(o=>{const t=/\s/.test(o.ch)?'s':isW(o.ch)?'w':'c';
+    if(cur&&t!=='c'&&cur.t===t&&cur.acc===o.acc){cur.chars.push(o);}else{cur={t,acc:o.acc,chars:[o]};out.push(cur);}});return out;}
+function mw(c,chars,size,hw){let w=0,run='',ra=null,n=0;const fl=()=>{if(!run)return;c.font=hfont(ra?size*ACC_SCALE:size);w+=c.measureText(run).width;if(ra)n++;run='';};
+  chars.forEach(o=>{if(o.acc!==ra){fl();ra=o.acc;}run+=o.ch;});fl();return w+n*size*DS.A.bandX*2;}
+function hwrap(c,chars,size,maxW,hw){const lines=[];let line=[];
+  for(const tk of htoks(chars)){const test=line.concat(tk.chars);
+    if(line.length&&mw(c,test,size,hw)>maxW){
+      if(tk.chars.length===1&&NO_START.includes(tk.chars[0].ch)){line=test;continue;}
+      let cut=-1;for(let i=line.length-1;i>=Math.ceil(line.length*0.4);i--){if('がをのでにはと・、！？ '.includes(line[i].ch)){cut=i+1;break;}}
+      let rest=[];if(cut>0&&cut<line.length){rest=line.slice(cut);line=line.slice(0,cut);}
+      while(line.length&&/\s/.test(line[line.length-1].ch))line.pop();lines.push(line);line=rest.concat(tk.t==='s'?[]:tk.chars.slice());}
+    else line=test;}
+  if(line.length)lines.push(line);return lines;}
+function headLayout(c,chars,base,maxW,hw){
+  const users=[[]];chars.forEach(o=>o.ch==='\n'?users.push([]):users[users.length-1].push(o));
+  const us=users.filter(u=>u.length);const lead=us.length>=2;const out=[];
+  out.splits=0;
+  us.forEach((u,i)=>{const isLead=lead&&i===0;let sz=isLead?base*(headLeadScale??LEAD_SCALE):base;const w=mw(c,u,sz,hw);
+    if(w<=maxW){out.push({chars:u,size:sz,lead:isLead});return;}
+    const one=Math.floor(sz*maxW/w);
+    // 自然な区切り（助詞・記号のあと、強調の境目）で2行に分けた方が大きくできるか
+    let best=null;
+    if(!isLead)for(let j=Math.ceil(u.length*0.3);j<=Math.floor(u.length*0.75);j++){
+      const accB=u[j-1].acc!==u[j].acc,part='がをでのにはと・、'.includes(u[j-1].ch)&&!/[ぁ-ゖ]/.test(u[j].ch);
+      if(!accB&&!part)continue;
+      const a=u.slice(0,j),b=u.slice(j);while(b.length&&/\s/.test(b[0].ch))b.shift();
+      const s2=Math.min(sz,Math.floor(sz*maxW/Math.max(mw(c,a,sz,hw),mw(c,b,sz,hw))));
+      const sc=s2*(accB?1.08:1);if(!best||sc>best.sc)best={s:s2,sc,a,b};}
+    if(best&&best.s>one*1.2&&!(headLeadScale&&us.length>=2)){out.push({chars:best.a,size:best.s,lead:false},{chars:best.b,size:best.s,lead:false});out.splits++;return;}
+    if(one>=sz*(headLeadScale?0.45:0.62)){out.push({chars:u,size:one,lead:isLead});return;}
+    hwrap(c,u,sz,maxW,hw).forEach(l=>out.push({chars:l,size:sz,lead:isLead}));});
+  out.tooSmall=out.some(l=>!l.lead&&l.size<HEAD_MIN);return out;}
+function lineH(l){const a=l.chars.some(o=>o.acc);return l.size*(a?ACC_SCALE:1)*(a?1.24:1.12);}
+function drawHeadLine(c,l,x,base,P,hw){
+  const runs=[];let ra=null;l.chars.forEach(o=>{if(o.acc!==ra){runs.push({acc:o.acc,t:''});ra=o.acc;}runs[runs.length-1].t+=o.ch;});
+  let cx=x;
+  runs.forEach(r=>{const s=r.acc?l.size*ACC_SCALE:l.size;c.font=hfont(s);const tw=c.measureText(r.t).width;
+    if(r.acc){const px=s*DS.A.bandX;c.fillStyle=P.bright;rr(c,cx,base-s*0.95,tw+px*2,s*1.13,DS.A.r);c.fill();
+      c.fillStyle=P.deep;c.fillText(r.t,cx+px,base);cx+=tw+px*2;return;}
+    c.fillStyle='#ffffff';c.fillText(r.t,cx,base);cx+=tw;});}
+
+/* ---------- 背景 ---------- */
+/* ---------- 背景（濃い地に光） ---------- */
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`;}
+function drawGlow(c,P){
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(let y=0;y<H;y+=60){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}
+  let rg=c.createRadialGradient(960,300,0,960,300,420);rg.addColorStop(0,hexA(P.bright,.55));rg.addColorStop(.5,hexA(P.bright,.12));rg.addColorStop(1,hexA(P.bright,0));c.fillStyle=rg;c.fillRect(0,0,W,H);
+  rg=c.createRadialGradient(80,0,0,80,0,420);rg.addColorStop(0,'rgba(255,255,255,.14)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.16;c.translate(820,-40);c.rotate(.5);c.fillStyle='#fff';c.fillRect(0,0,26,900);c.fillRect(70,0,8,900);c.restore();}
+function drawLightBg(c,P,T){
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,P.deep);g.addColorStop(1,P.main);c.fillStyle=g;c.fillRect(0,0,W,H);drawGlow(c,P);
+  if(T&&T.gbar)['#4285F4','#EA4335','#FBBC05','#34A853'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(i*W/4,0,W/4,10);});}
+function drawPhotoBg(c,img,P){drawCover(img);const a=0.55+0.4*($('ov').value/100);
+  const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,hexA(P.deep,a));g.addColorStop(.55,hexA(P.deep,a*.85));g.addColorStop(1,hexA(P.deep,.2));c.fillStyle=g;c.fillRect(0,0,W,H);}
+
+/* ---------- 描画 ---------- */
+function render(){
+  const T=THEMES[genre],P=currentPal(),icons=currentIcons();
+  syncUi(T);
+  if(T.custom==='amazon'){renderAmazon();syncIconButtons([]);scheduleEncode();return;}
+  AMZ=false;ACC_SCALE=1;
+  const D=DS.A,LW=D.line;
+  const label=$('label').value.trim(),head=$('head').value.trim(),num=$('num').value.trim(),sub=$('sub').value.trim(),rows=parseRows();
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.letterSpacing='0px';ctx.shadowColor='transparent';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  if(bgImg)drawPhotoBg(ctx,bgImg,P);else drawLightBg(ctx,P,T);
+  if(icons.length||logoImg)drawIcons(ctx,icons,P);
+
+  const textRight=(icons.length||logoImg||bgImg)?760:W-PAD,maxW=textRight-PAD,X=PAD;
+  const box=(x,y,w,h,r,fill,stroke,lw)=>{if(fill){ctx.fillStyle=fill;rr(ctx,x,y,w,h,r);ctx.fill();}
+    if(stroke){const l=lw||LW;ctx.lineWidth=l;ctx.strokeStyle=stroke;rr(ctx,x+l/2,y+l/2,w-l,h-l,Math.max(0,r-l/2));ctx.stroke();}};
+  const GLASS='rgba(255,255,255,.12)',EDGE='rgba(255,255,255,.5)';
+
+  // ラベル（白い枠と白い文字）
+  let top=48;
+  if(label){ctx.font=font(900,LABEL_SIZE);const tw=ctx.measureText(label).width,ch=Math.round(LABEL_SIZE*1.58),cw=tw+60;
+    box(PAD,top,cw,ch,ch/2,null,'#ffffff');ctx.fillStyle='#ffffff';ctx.fillText(label,PAD+30,top+ch/2+LABEL_SIZE*0.36);top+=ch+18;}
+  const bottom=H-58;
+
+  // サイズ計算（大見出しを優先し、サムネイルで読める大きさを保つ）
+  const rich=parseAcc(head),hw=400,avail=bottom-top;
+  const extra=(rows.length?1:0)+(num?1:0)+(sub?1:0);
+  let L,hH,np,nH,rw,rH,sp,sH,G,total;
+  const userN=rich.plain.split('\n').filter(t=>t.trim()).length;
+  for(let pass=0;pass<3;pass++){let ok=false;const kMin=[0.66,0.58,0.4][pass];
+  for(let k=1;k>=kMin-1e-9;k-=0.03){
+    ctx.letterSpacing='-1px';
+    const base=Math.round((extra>=2?112:extra?122:134)*k);
+    L=head?headLayout(ctx,rich.chars,base,maxW,hw):[];
+    ctx.letterSpacing='0px';
+    const leadN=L.filter(l=>l.lead).length,bodyN=L.length-leadN;
+    hH=L.reduce((s,l)=>s+lineH(l),0);
+    np=null;nH=0;
+    if(num){const m=num.match(/^(.*?)(\d+(?:[.,]\d+)?)(.*)$/);np=m?{pre:m[1],dig:m[2],suf:m[3]}:{pre:'',dig:'',suf:num};
+      np.ds=Math.round(92*Math.min(1,k+0.1));np.ss=Math.round(np.ds*0.42);
+      const meas=()=>{ctx.font=font(900,np.ss);const a=ctx.measureText(np.pre).width,c2=ctx.measureText(np.suf).width;ctx.font=hfont(np.ds);return a+ctx.measureText(np.dig).width+c2+(np.pre?10:0)+(np.suf?10:0);};
+      np.w=meas();const lim=maxW-60;if(np.w>lim){const r=lim/np.w;np.ds*=r;np.ss*=r;np.w=meas();}nH=np.ds*1.18;}
+    rw=null;rH=0;
+    if(rows.length){const kk=Math.min(1,k+0.1),bs=Math.round(32*kk),ts=Math.round(36*kk),rh=Math.round(58*kk),gap=Math.round(12*kk);
+      ctx.font=font(900,bs);const bw=Math.max(0,...rows.map(r=>r.b?ctx.measureText(r.b).width:0));
+      rw={bs,ts,rh,gap,bw:bw?bw+44:0};rH=rows.length*rh+(rows.length-1)*gap;}
+    sp=null;sH=0;
+    if(sub){const s=Math.round(Math.max(26,34*Math.min(1,k+0.15)));const f=fit(ctx,sub,maxW-96,2,s,24,700);sp={f,pad:16};sH=f.lines.length*f.size*1.35+sp.pad*2;}
+    const n=[hH,nH,rH,sH].filter(v=>v>0).length;G=Math.round(24*k);total=hH+nH+rH+sH+Math.max(0,n-1)*G;
+    if(total<=avail&&leadN<=2&&bodyN<=3&&(pass||L.length<=userN+L.splits)&&(pass===2||!L.tooSmall)){ok=true;break;}}
+  if(ok)break;}
+  let y=top+Math.max(0,(avail-total)/2);
+  const bodyMin=L.filter(l=>!l.lead).reduce((m,l)=>Math.min(m,l.size),Infinity);
+  $('thumbWarn').textContent=(L.length&&bodyMin<HEAD_MIN)?`大見出しが${Math.round(bodyMin)}pxまで小さくなっています。サムネイルでも読めるように、文字を減らすか小見出し・項目を減らしてください（目安：1行7〜8文字・3行まで）。`:'';
+
+  // 大見出し
+  ctx.letterSpacing='-1px';
+  L.forEach(l=>{const h=lineH(l);drawHeadLine(ctx,l,X,y+h*0.86,P,hw);y+=h;});
+  ctx.letterSpacing='0px';if(L.length)y+=G;
+  // 強調する数字
+  if(np){const bw=np.w+60;box(X,y,bw,nH,D.rCard,GLASS,P.bright);
+    const base=y+nH*0.5+(np.dig?np.ds:np.ss)*0.36;let sx=X+30;
+    if(np.pre){ctx.font=font(900,np.ss);ctx.fillStyle='#ffffff';ctx.fillText(np.pre,sx,base);sx+=ctx.measureText(np.pre).width+10;}
+    if(np.dig){ctx.font=hfont(np.ds);const w=ctx.measureText(np.dig).width;ctx.fillStyle=P.bright;ctx.fillText(np.dig,sx,base);sx+=w+10;}
+    if(np.suf){ctx.font=font(900,np.ss);ctx.fillStyle='#ffffff';ctx.fillText(np.suf,sx,base);}
+    y+=nH+G;}
+  // 割引・項目の行
+  if(rw){const lineW=rw.bw+(rw.bw?18:0);
+    rows.forEach((r,i)=>{const ry=y+i*(rw.rh+rw.gap);let x=X;
+      if(rw.bw){box(x,ry,rw.bw,rw.rh,rw.rh/2,P.bright);ctx.fillStyle=P.deep;
+        ctx.font=font(900,rw.bs);const bw=ctx.measureText(r.b).width;ctx.fillText(r.b,x+(rw.bw-bw)/2,ry+rw.rh/2+rw.bs*0.36);x+=lineW;}
+      let ts=rw.ts;ctx.font=font(800,ts);const room=maxW-lineW;while(ctx.measureText(r.t).width>room&&ts>22){ts-=2;ctx.font=font(800,ts);}
+      const by=ry+rw.rh/2+ts*0.36;ctx.fillStyle='#ffffff';ctx.fillText(r.t,x,by);});
+    y+=rH+G;}
+  // 小見出し
+  if(sp){const f=sp.f;ctx.font=font(700,f.size);const tw=Math.max(...f.lines.map(l=>ctx.measureText(l).width));
+    const pw=Math.min(maxW,tw+96),ph=sH,pr=ph>80?D.rCard:ph/2;box(X,y,pw,ph,pr,GLASS,EDGE,2);
+    const r=Math.min(22,ph/2-10),cx=X+18+r,cy=y+ph/2;ctx.fillStyle=P.bright;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    const mark=P===PALS.red?'!':'✓';ctx.font=font(900,Math.round(r*1.3));ctx.fillStyle=P.deep;ctx.textAlign='center';ctx.fillText(mark,cx,cy+r*0.45);ctx.textAlign='left';
+    ctx.font=font(700,f.size);ctx.fillStyle='#ffffff';f.lines.forEach((l,i)=>ctx.fillText(l,X+18+r*2+18,y+sp.pad+f.size*1.02+i*f.size*1.35));}
+
+  // サイト名
+  if($('site').checked){ctx.font=font(700,20);ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillText('enjoypclife.net',W-32,H-28);ctx.textAlign='left';}
+  syncIconButtons(icons);
+  scheduleEncode();
+}
+
+
+/* ---------- Amazonテーマ専用（オレンジ全面＋白い特大文字＋割引バッジ） ---------- */
+let headLeadScale=null;
+function syncUi(T){const amz=T.custom==='amazon';
+  $('badgeBox').style.display=amz?'':'none';
+  $('icons').style.opacity=amz?.35:1;$('icons').style.pointerEvents=amz?'none':'';
+  $('iconHint').textContent=amz?'（Amazonでは使いません）':'（最大3つ）';}
+function parseBadge(){const v=$('badge').value.replace(/[｜|]/g,'').replace(/\s+/g,'').trim();if(!v)return null;
+  const m=v.match(/^(\D*?)(\d+(?:[.,]\d+)?)(.*)$/);return m?{pre:m[1],dig:m[2],suf:m[3]}:{pre:'',dig:'',suf:v};}
+function starPath(c,cx,cy,R,r,n){c.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rad=i%2?r:R;
+  const x=cx+rad*Math.cos(a),y=cy+rad*Math.sin(a);i?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();}
+function sparkle(c,x,y,s,a){c.save();c.globalAlpha=a;c.fillStyle='#ffffff';c.beginPath();
+  c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fill();c.restore();}
+function priceTag(c,x,y,s,rot,a){c.save();c.globalAlpha=a;c.translate(x,y);c.rotate(rot);c.scale(s,s);
+  c.strokeStyle='#ffffff';c.lineWidth=.07;c.lineJoin='round';poly(c,[[0,-.35],[.25,-.6],[1,-.6],[1,.6],[.25,.6],[0,.35]]);c.stroke();
+  c.beginPath();c.arc(.28,0,.1,0,7);c.stroke();c.restore();}
+function drawAmazonBg(c){if(bgImg)drawPhotoBg(c,bgImg,PALS.orange);else drawLightBg(c,PALS.orange,null);}
+const AMZC={main:PALS.orange.main,ink:PALS.orange.ink};
+function drawAmzHeadLine(c,l,x,base,hw){drawHeadLine(c,l,x,base,PALS.orange,hw);}
+function drawBadge(c,b,cx,cy,D){const R=D/2;c.save();c.translate(cx,cy);c.rotate(-8*Math.PI/180);
+  c.fillStyle='#ffffff';starPath(c,0,0,R,R*0.9,24);c.fill();
+  c.lineWidth=DS.A.line;c.strokeStyle=AMZC.main;c.setLineDash([2,11]);c.lineCap='round';c.beginPath();c.arc(0,0,R*0.8,0,7);c.stroke();c.setLineDash([]);
+  const og=()=>AMZC.main;
+  c.textAlign='center';c.textBaseline='alphabetic';
+  let ds=170,ps=46,ss=60;c.font=font(900,ds);let dw=c.measureText(b.dig).width;
+  if(dw>R*1.45){ds=Math.floor(ds*R*1.45/dw);c.font=font(900,ds);dw=c.measureText(b.dig).width;}
+  c.font=font(900,ss);let sw=c.measureText(b.suf).width;if(sw>R*1.4){ss=Math.floor(ss*R*1.4/sw);}
+  c.font=font(900,ps);let pw=c.measureText(b.pre).width;if(pw>R*1.1){ps=Math.floor(ps*R*1.1/pw);}
+  if(!b.dig){ // 数字なし（例：「特価」）
+    let s=96;c.font=font(900,s);while(c.measureText(b.suf).width>R*1.5&&s>40){s-=4;c.font=font(900,s);}
+    c.fillStyle=og(-s*.4,s*.4);c.fillText(b.suf,0,s*0.36);c.restore();return;}
+  const capD=ds*0.73,gap1=b.pre?14:0,gap2=b.suf?16:0,hP=b.pre?ps*0.86:0,hS=b.suf?ss*0.8:0;
+  const tot=hP+gap1+capD+gap2+hS;let y=-tot/2;
+  if(b.pre){c.font=font(900,ps);c.fillStyle=AMZC.ink;c.fillText(b.pre,0,y+hP);y+=hP+gap1;}
+  c.font=font(900,ds);c.letterSpacing='-4px';c.fillStyle=og(y,y+capD);c.fillText(b.dig,2,y+capD);c.letterSpacing='0px';y+=capD+gap2;
+  if(b.suf){c.font=font(900,ss);c.fillStyle=og(y,y+hS);c.fillText(b.suf,0,y+hS);}
+  c.restore();}
+function drawRibbon(c,text,cx,y,maxW){let s=34;c.font=font(800,s);while(c.measureText(text).width>maxW-70&&s>20){s-=2;c.font=font(800,s);}
+  const tw=c.measureText(text).width,w=Math.min(maxW,tw+70),h=s+30,x=cx-w/2,ear=26;
+  c.save();c.fillStyle=PALS.orange.main;poly(c,[[x-ear,y+12],[x+10,y+12],[x+10,y+h+12],[x-ear,y+h+12],[x-ear+14,y+12+h/2]]);c.fill();
+  poly(c,[[x+w+ear,y+12],[x+w-10,y+12],[x+w-10,y+h+12],[x+w+ear,y+h+12],[x+w+ear-14,y+12+h/2]]);c.fill();
+  c.fillStyle=PALS.orange.bright;c.fillRect(x,y,w,h);c.restore();
+  c.fillStyle=PALS.orange.deep;c.textAlign='center';c.fillText(text,cx,y+h/2+s*0.36);c.textAlign='left';}
+function renderAmazon(){AMZ=true;ACC_SCALE=1;
+  const label=$('label').value.trim(),head=$('head').value.trim(),num=$('num').value.trim(),sub=$('sub').value.trim();
+  const badge=parseBadge();let names=parseRows().map(r=>r.t||r.b).filter(Boolean);let ribbon='';
+  if(badge&&names.length&&$('ribbonOn').checked){ribbon=names[0];names=names.slice(1);}
+  names=names.slice(0,3);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.letterSpacing='0px';ctx.shadowColor='transparent';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  drawAmazonBg(ctx);
+  const BX=965,BY=ribbon?255:285,BD=330;
+  if(badge){drawBadge(ctx,badge,BX,BY,BD);if(ribbon)drawRibbon(ctx,ribbon,BX,BY+BD/2+14,430);}
+  if(logoImg)logoTile(ctx,logoImg,badge?1110:960,badge?92:315,badge?130:270);
+  const X=64,textRight=badge?780:W-64,maxW=textRight-X;
+  const sh=(on)=>{if(false){}else{ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;}};
+  // ラベル（白い札）
+  let top=40;
+  if(label){ctx.font=font(900,LABEL_SIZE);const tw=ctx.measureText(label).width,cw=tw+60,ch=Math.round(LABEL_SIZE*1.58);
+    ctx.lineWidth=DS.A.line;ctx.strokeStyle='#ffffff';rr(ctx,X+2,top+2,cw-4,ch-4,ch/2-2);ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.fillText(label,X+30,top+ch/2+LABEL_SIZE*0.36);top+=ch+18;}
+  // 左下の帯：製品名（最大3品）＋小見出し（例：など10品）。1行に収め、途中で折り返さない
+  const pillRight=ribbon?BX-215-30:(badge?W-64:W-180);
+  let pill=null;
+  if(names.length||sub){const room=pillRight-X-60;let ns=names.slice(),s=34,txt='';
+    const make=()=>ns.join('・')+(sub&&ns.length&&!/^(など|ほか|他|ほか|も|を)/.test(sub)?'・':'')+sub;
+    for(;;){txt=make();s=34;ctx.font=font(800,s);while(ctx.measureText(txt).width>room&&s>26){s-=2;ctx.font=font(800,s);}
+      if(ctx.measureText(txt).width<=room||ns.length<=1)break;ns.pop();}
+    while(ctx.measureText(txt).width>room&&s>20){s-=2;ctx.font=font(800,s);}
+    pill={txt,s,h:s+30};}
+  const bottom=H-60-(pill?pill.h+22:0),avail=bottom-top;
+  const hw=900;
+  const solve=(headText)=>{const rich=parseAcc(headText);let r={};headLeadScale=1;
+    for(let k=1;k>=0.5;k-=0.03){
+      ctx.letterSpacing='-1px';const base=Math.round(130*k);
+      const L=headText?headLayout(ctx,rich.chars,base,maxW,hw):[];ctx.letterSpacing='0px';
+      const hH=L.reduce((s,l)=>s+lineH(l),0);
+      const npS=num?Math.round(64*Math.min(1,k+.15)):0,nH=num?npS*1.5:0,G=Math.round(24*k);
+      const total=hH+nH+(hH&&nH?G:0);
+      r={L,hH,npS,nH,G,total,minSize:L.length?Math.min(...L.map(l=>l.size)):0};
+      if(total<=avail&&L.length<=3&&L.every(l=>l.size>=base*0.9||k<=0.62))break;}
+    headLeadScale=null;return r;};
+  // 「Amazon〇〇〇」のように英単語で始まる1行の見出しは、英単語を独立させた方が大きくなるなら分ける
+  let best=solve(head);
+  {const hl=head.split('\n'),m=hl[0].match(/^([A-Za-z][A-Za-z0-9.\-]*)\s*(\S.*)$/u);
+    if(m&&!/^[A-Za-z0-9]/.test(m[2])&&hl.length<=2){const alt=solve([m[1],m[2]].concat(hl.slice(1)).join('\n'));if(alt.L.length<=3&&alt.minSize>best.minSize*1.1)best=alt;}}
+  const {L,npS,nH,G,total}=best;
+  let y=top+Math.max(0,(avail-total)/2);
+  {const m=L.length?Math.min(...L.map(l=>l.size)):Infinity;$('thumbWarn').textContent=m<HEAD_MIN?`大見出しが${Math.round(m)}pxまで小さくなっています。サムネイルでも読めるように、文字を減らしてください（目安：1行7〜8文字・3行まで）。`:'';}
+  ctx.letterSpacing='-1px';L.forEach(l=>{const h=lineH(l);drawAmzHeadLine(ctx,l,X-4,y+h*0.86,hw);y+=h;});ctx.letterSpacing='0px';
+  if(L.length)y+=G;
+  if(num){ctx.font=font(900,npS);const w=ctx.measureText(num).width+56;sh(true,12,5,.3);ctx.fillStyle=PALS.orange.bright;rr(ctx,X,y,w,nH,nH/2);ctx.fill();sh(false);
+    ctx.fillStyle=PALS.orange.deep;ctx.fillText(num,X+28,y+nH/2+npS*0.36);}
+  if(pill){ctx.font=font(800,pill.s);const pw=ctx.measureText(pill.txt).width+60,py=H-60-pill.h;
+    sh(true,10,4,.25);ctx.fillStyle='rgba(255,255,255,.12)';rr(ctx,X,py,pw,pill.h,pill.h/2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.5)';rr(ctx,X+1,py+1,pw-2,pill.h-2,pill.h/2-1);ctx.stroke();sh(false);
+    ctx.fillStyle='#ffffff';ctx.fillText(pill.txt,X+30,py+pill.h/2+pill.s*0.36);}
+  if($('site').checked){ctx.font=font(700,20);ctx.textAlign='right';ctx.fillStyle='#ffffff';ctx.fillText('enjoypclife.net',W-32,H-28);ctx.textAlign='left';}
+}
+
+/* ---------- 書き出し ---------- */
+const toBlob=q=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+let encTimer=null,encId=0;
+function scheduleEncode(){clearTimeout(encTimer);$('size').textContent='計算中…';encTimer=setTimeout(encode,250);}
+const LIMIT=200*1024;let outExt='jpg';
+async function encode(){
+  const id=++encId,mode=$('target').value,photo=!!bgImg||!!THEMES[genre].wall;let blob,label;
+  const bestJpg=async()=>{let b=await toBlob(.97),q=.97;if(b.size<=LIMIT)return[b,q];
+    let lo=.5,hi=.97,best=null,bq=lo;for(let i=0;i<7;i++){const m=(lo+hi)/2,t=await toBlob(m);if(t.size<=LIMIT){best=t;bq=m;lo=m;}else hi=m;}
+    return best?[best,bq]:[await toBlob(.5),.5];};
+  if(mode==='png'||(mode==='auto'&&!photo)){const png=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(mode==='png'||png.size<=LIMIT){blob=png;outExt='png';label='PNG（無劣化）';}}
+  if(!blob){const [b,q]=await bestJpg();blob=b;outExt='jpg';label=`JPG（画質 ${Math.round(q*100)}）`;}
+  if(id!==encId)return;
+  lastBlob=blob;
+  $('size').textContent=`${label} ${(blob.size/1024).toFixed(0)}KB`;
+  $('dl').textContent=outExt==='png'?'PNGを保存':'JPGを保存';
+  if($('fallback').style.display==='block'){const u=URL.createObjectURL(blob),im=$('outimg');if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);im.src=u;im.dataset.u=u;}
+}
+function fname(){let n=$('fname').value.trim()||`eyecatch-${genre}-${new Date().toISOString().slice(0,10).replace(/-/g,'')}`;
+  n=n.replace(/[\\/:*?"<>|]/g,'-').replace(/\.(jpe?g|png)$/i,'');return n+'.'+outExt;}
+$('dl').onclick=async()=>{
+  if(!lastBlob)await encode();
+  if(dl){try{await dl.save({filename:fname(),data:lastBlob});$('size').textContent+=' ／ 保存しました';}
+    catch(e){if(e&&e.code==='declined')return;showFallback();}return;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=fname();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}catch(e){}
+  showFallback();};
+function showFallback(){$('fallback').style.display='block';encode();}
+
+/* ---------- 操作 ---------- */
+const iconBox=$('icons');
+Object.entries(ICONS).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.name;b.dataset.k=k;
+  b.onclick=()=>{if($('autoIcon').checked){manualIcons=currentIcons();$('autoIcon').checked=false;}
+    const i=manualIcons.indexOf(k);if(i>=0)manualIcons.splice(i,1);else{manualIcons.push(k);if(manualIcons.length>3)manualIcons.shift();}render();};
+  iconBox.appendChild(b);});
+function syncIconButtons(list){iconBox.querySelectorAll('button').forEach(b=>b.classList.toggle('on',list.includes(b.dataset.k)));}
+$('autoIcon').onchange=render;$('pal').onchange=render;
+document.querySelectorAll('#genres button').forEach(b=>{b.onclick=()=>{genre=b.dataset.g;
+  document.querySelectorAll('#genres button').forEach(x=>x.classList.toggle('on',x===b));
+  try{localStorage.setItem('ec-genre',genre);}catch(e){}render();};});
+let fTimer=null;
+function ensureFonts(){clearTimeout(fTimer);fTimer=setTimeout(async()=>{
+  const t=$('head').value+$('rows').value+$('sub').value+$('label').value+$('num').value;
+  try{await Promise.all([900,700,500].map(w=>document.fonts.load(`${w} 40px "Noto Sans JP"`,t)).concat([document.fonts.load(`900 40px "M PLUS 1"`,t)]));}catch(e){}render();},400);}
+['label','head','rows','num','sub','site','ov','badge','ribbonOn'].forEach(id=>$(id).addEventListener('input',()=>{render();ensureFonts();}));
+$('target').onchange=scheduleEncode;
+$('bgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{bgImg=im;render();};im.src=URL.createObjectURL(f);};
+$('logofile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{logoImg=im;render();};im.src=URL.createObjectURL(f);};
+$('logoclear').onclick=()=>{logoImg=null;$('logofile').value='';render();};
+$('bgclear').onclick=()=>{bgImg=null;$('bgfile').value='';render();};
+
+(async()=>{
+  try{const g=localStorage.getItem('ec-genre');if(g&&THEMES[g])genre=g;}catch(e){}
+  document.querySelector(`#genres button[data-g="${genre}"]`).classList.add('on');
+  render();
+  try{const t='0123456789%OFF最大'+$('head').value+$('rows').value+$('sub').value+$('label').value+$('badge').value;
+    await Promise.all([900,700,500].map(w=>document.fonts.load(`${w} 40px "Noto Sans JP"`,t)).concat([document.fonts.load(`900 40px "M PLUS 1"`,t)]));}catch(e){}
+  render();
+  try{if(window.claude&&window.claude.use){dl=await window.claude.use('downloads');}}catch(e){dl=null;}
+})();
+</script>
+</body>
+</html>
